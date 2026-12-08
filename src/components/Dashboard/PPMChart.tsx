@@ -13,6 +13,7 @@ import { DefectRecord } from '../../types/data.types';
 import { ArrivalFile } from '../../types/arrival.types';
 import { GlassCard } from '../UI/GlassCard';
 import { GripVertical, ChevronDown, ChevronUp } from 'lucide-react';
+import { MONTHS_RU } from '../../utils/months';
 
 ChartJS.register(
   CategoryScale,
@@ -53,18 +54,12 @@ const MONTH_COLORS: Record<string, string> = {
   'Декабрь': '#FF6B6B',     // Яркий коралловый
 };
 
-const MONTH_ORDER = ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'];
+const MONTH_ORDER = MONTHS_RU;
 
 function extractMonthFromPeriod(period: string): string {
-  const months: Record<string, string> = {
-    '01': 'Январь', '02': 'Февраль', '03': 'Март', '04': 'Апрель',
-    '05': 'Май', '06': 'Июнь', '07': 'Июль', '08': 'Август',
-    '09': 'Сентябрь', '10': 'Октябрь', '11': 'Ноябрь', '12': 'Декабрь'
-  };
   const match = period.match(/(\d{2})\.(\d{2})\.(\d{4})/);
   if (match) {
-    const monthNum = match[2];
-    return months[monthNum] || period;
+    return MONTHS_RU[parseInt(match[2], 10) - 1] ?? period;
   }
   return period;
 }
@@ -80,7 +75,7 @@ export const PPMChart: React.FC<PPMChartProps> = ({ defectData, arrivalData, onS
   const [showAverage, setShowAverage] = useState(false);
 
   const chartData = useMemo(() => {
-    if (!defectData.length || !arrivalData.length) {
+    if (!defectData?.length || !arrivalData?.length) {
       return null;
     }
 

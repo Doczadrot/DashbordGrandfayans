@@ -13,7 +13,7 @@ vi.mock('../../utils/dataProcessor', () => ({
 describe('FileDropZone', () => {
   it('renders upload instructions', () => {
     render(<FileDropZone onDataLoaded={() => {}} />);
-    expect(screen.getByText('Перетащите файл отчета сюда')).toBeInTheDocument();
+    expect(screen.getByText(/Перетащите файлы отчета сюда/)).toBeInTheDocument();
     // expect(screen.getByText('Поддержка XLSX, CSV')).toBeInTheDocument(); // Removed exact match
     expect(screen.getByText(/Поддержка XLSX, CSV/i)).toBeInTheDocument();
   });
@@ -41,7 +41,7 @@ describe('FileDropZone', () => {
 
     fireEvent.change(fileInput, { target: { files: [file] } });
 
-    expect(screen.getByText('Обработка данных...')).toBeInTheDocument();
+    expect(screen.getByText(/Обработка файла 1 из 1/)).toBeInTheDocument();
 
     await waitFor(() => {
       expect(mockOnDataLoaded).toHaveBeenCalledWith(mockRecords, mockMeta);
@@ -60,7 +60,7 @@ describe('FileDropZone', () => {
     fireEvent.change(fileInput, { target: { files: [file] } });
 
     await waitFor(() => {
-      expect(screen.getByText('Invalid format')).toBeInTheDocument();
+      expect(screen.getByText(/Invalid format/)).toBeInTheDocument();
     });
   });
 });

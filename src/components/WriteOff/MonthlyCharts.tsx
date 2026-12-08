@@ -4,6 +4,7 @@ import { Doughnut } from 'react-chartjs-2';
 import { WriteOffFile } from '../../types/writeoff.types';
 import { GlassCard } from '../UI/GlassCard';
 import { useNavigate } from 'react-router-dom';
+import { parseMonthToDate } from '../../utils/months';
 
 ChartJS.register(ArcElement, Tooltip, Legend);
 
@@ -47,19 +48,6 @@ interface MonthlyChartsProps {
   files: WriteOffFile[];
 }
 
-// Функция для преобразования месяца в дату для сортировки
-const parseMonthToDate = (monthStr: string): Date => {
-  const monthNames = [
-    'Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь',
-    'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'
-  ];
-  const [monthName, year] = monthStr.split(' ');
-  const monthIndex = monthNames.indexOf(monthName);
-  if (monthIndex === -1 || !year) {
-    return new Date(0); // Fallback для некорректных данных
-  }
-  return new Date(parseInt(year, 10), monthIndex, 1);
-};
 
 export const MonthlyCharts: React.FC<MonthlyChartsProps> = ({ files }) => {
   const navigate = useNavigate();

@@ -1,4 +1,5 @@
 import * as XLSX from 'xlsx';
+import { MONTHS_RU } from './months';
 import { DefectRecord, ParetoItem, RawDataRow, SupplierKPI, ReportData, SalesRecord } from '../types/data.types';
 import { normalizeSupplierName } from './supplierAliases';
 
@@ -141,7 +142,7 @@ export const parseFile = (file: File): Promise<ReportData> => {
 };
 
 const extractMonth = (fileName: string, data?: RawDataRow[]): string => {
-  const months = ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'];
+  const months = MONTHS_RU;
   const monthsLower = months.map(m => m.toLowerCase());
   const englishMonths = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
   
@@ -287,7 +288,7 @@ const extractSalesData = (rawData: RawDataRow[], reportMonth: string, fileName: 
             if (match) {
                 const m = parseInt(match[2]);
                 const y = match[3];
-                const months = ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'];
+                const months = MONTHS_RU;
                 // Format: "Month Year" for consistent display
                 month = `${months[m-1]} ${y}`;
             }

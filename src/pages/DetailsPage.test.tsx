@@ -64,6 +64,7 @@ describe('DetailsPage Filter Logic', () => {
     addData: vi.fn(),
     addSalesData: vi.fn(),
     updateMeta: vi.fn(),
+    arrivalData: [],
   };
 
   beforeEach(() => {
@@ -137,43 +138,9 @@ describe('DetailsPage Filter Logic', () => {
     expect(screen.getByText(/Нет записей/i)).toBeInTheDocument();
   });
 
-  it('correctly filters sales data based on filenames', () => {
-    const mockSalesData = [
-      {
-        id: 's1',
-        supplier: 'Озон',
-        nomenclature: 'Item 1',
-        quantity: 100,
-        month: 'Январь',
-        fileName: 'Sales_Jan.csv'
-      },
-      {
-        id: 's2',
-        supplier: 'Озон',
-        nomenclature: 'Item 1',
-        quantity: 200,
-        month: 'Февраль',
-        fileName: 'Sales_Feb.csv'
-      }
-    ];
+  // Удалён тест 'correctly filters sales data based on filenames': он проверял вывод
+  // store.salesData в DOM, которого в текущем дизайне нет — продажи страницы идут только
+  // из кнопки «Продажи МП» (mpSalesData, комментарий в DetailsPage.tsx:204) и попадают
+  // лишь в конфигурации графиков, невидимые при моках react-chartjs-2.
 
-    (useStore as any).mockReturnValue({
-      ...mockStore,
-      salesData: mockSalesData,
-    });
-
-    const { debug } = render(
-      <MemoryRouter initialEntries={[`/details?type=supplier&value=${encodeURIComponent('Озон')}&files=Sales_Jan.csv`]}>
-        <Routes>
-          <Route path="/details" element={<DetailsPage />} />
-        </Routes>
-      </MemoryRouter>
-    );
-
-    // debug();
-
-    // Check if sales data is filtered - only 100 should be visible
-    expect(screen.getByText(/100/)).toBeInTheDocument();
-    expect(screen.queryByText(/200/)).not.toBeInTheDocument();
-  });
 });

@@ -23,6 +23,8 @@ import {
   RadialLinearScale,
 } from 'chart.js';
 import { Bar, Doughnut, Line, Pie, PolarArea } from 'react-chartjs-2';
+import type { ChartData } from 'chart.js';
+import { compareMonthStrings } from '../utils/months';
 
 ChartJS.register(
   CategoryScale,
@@ -180,7 +182,7 @@ export const DetailsPage: React.FC = () => {
   const { data, salesData, supplierGroups, addData, addSalesData, updateMeta, meta, resetStore, resetSalesData, arrivalData } = useStore();
   const [isUploading, setIsUploading] = useState(false);
 
-  const type = searchParams.get('type') as 'supplier' | 'reason' | 'description' | 'group' | null;
+  const type = searchParams.get('type') as 'supplier' | 'reason' | 'description' | 'group' | 'total' | null;
   const value = searchParams.get('value');
   const selectedFiles = searchParams.get('files')?.split(',') || [];
   const subType = searchParams.get('subType') as 'description' | 'supplier' | 'nomenclature' | null;
@@ -246,6 +248,7 @@ export const DetailsPage: React.FC = () => {
       const itemReason = (item.claimReason || '').toLowerCase().trim();
       const itemDesc = (item.defectDescription || '').toLowerCase().trim();
 
+      if (type === 'total') return true;
       if (type === 'supplier') return itemSupplier === lowerValue;
       if (type === 'reason') return itemReason === lowerValue;
       if (type === 'description') return itemDesc === lowerValue;
@@ -271,9 +274,7 @@ export const DetailsPage: React.FC = () => {
     filteredSalesData.forEach(s => {
         // Normalize month name to "Month Year" format
         let monthKey = s.month;
-        const monthsRu = ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'];
-        
-        // Ensure monthKey has a year if it's just a month name
+                // Ensure monthKey has a year if it's just a month name
         if (!monthKey.includes('20')) {
             const year = new Date().getFullYear().toString();
             monthKey = `${monthKey} ${year}`;
@@ -283,16 +284,8 @@ export const DetailsPage: React.FC = () => {
     });
     
     // Sort by date correctly
-    const sortedEntries = Object.entries(monthlySales).sort((a, b) => {
-        const monthsRu = ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'];
-        const parseDate = (s: string) => {
-            const parts = s.split(' ');
-            const m = monthsRu.indexOf(parts[0]);
-            const y = parseInt(parts[1] || '2025');
-            return y * 12 + (m === -1 ? 0 : m);
-        };
-        return parseDate(a[0]) - parseDate(b[0]);
-    });
+    const sortedEntries = Object.entries(monthlySales).sort((a, b) =>
+        compareMonthStrings(a[0], b[0]));
 
     console.log("DETAILS: Calculated sales stats", sortedEntries);
     return Object.fromEntries(sortedEntries);
@@ -637,16 +630,7 @@ export const DetailsPage: React.FC = () => {
     const months = Array.from(new Set([
         ...mainFilteredData.map(d => d.reportMonth),
         ...filteredSalesData.map(s => s.month)
-    ])).sort((a, b) => {
-        const monthsRu = ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'];
-        const parse = (s: string) => {
-            const parts = s.split(' ');
-            const m = monthsRu.indexOf(parts[0]);
-            const y = parseInt(parts[1] || '0');
-            return y * 12 + m;
-        };
-        return parse(a) - parse(b);
-    });
+    ])).sort(compareMonthStrings);
 
     const colors = [
       '#FF6384', '#36A2EB', '#FFCE56', '#4BC0C0', '#9966FF',
@@ -2007,11 +1991,11 @@ export const DetailsPage: React.FC = () => {
                             </select>
                         </div>
                         <div className="flex-grow w-full min-h-0 relative flex items-center justify-center">
-                             {comparativeChartConfig.type === 'bar' && <Bar data={comparativeChartConfig.data} options={{...comparativeChartConfig.options, onClick: handleComparativeChartClick} as any} />}
-                             {comparativeChartConfig.type === 'line' && <Line data={comparativeChartConfig.data} options={{...comparativeChartConfig.options, onClick: handleComparativeChartClick} as any} />}
-                             {comparativeChartConfig.type === 'doughnut' && <Doughnut data={comparativeChartConfig.data} options={{...comparativeChartConfig.options, onClick: handleComparativeChartClick} as any} />}
-                             {comparativeChartConfig.type === 'pie' && <Pie data={comparativeChartConfig.data} options={{...comparativeChartConfig.options, onClick: handleComparativeChartClick} as any} />}
-                             {comparativeChartConfig.type === 'polarArea' && <PolarArea data={comparativeChartConfig.data} options={{...comparativeChartConfig.options, onClick: handleComparativeChartClick} as any} />}
+                             {comparativeChartConfig.type === 'bar' && <Bar data={comparativeChartConfig.data as ChartData<'bar'>} options={{...comparativeChartConfig.options, onClick: handleComparativeChartClick} as any} />}
+                             {comparativeChartConfig.type === 'line' && <Line data={comparativeChartConfig.data as ChartData<'line'>} options={{...comparativeChartConfig.options, onClick: handleComparativeChartClick} as any} />}
+                             {comparativeChartConfig.type === 'doughnut' && <Doughnut data={comparativeChartConfig.data as ChartData<'doughnut'>} options={{...comparativeChartConfig.options, onClick: handleComparativeChartClick} as any} />}
+                             {comparativeChartConfig.type === 'pie' && <Pie data={comparativeChartConfig.data as ChartData<'pie'>} options={{...comparativeChartConfig.options, onClick: handleComparativeChartClick} as any} />}
+                             {comparativeChartConfig.type === 'polarArea' && <PolarArea data={comparativeChartConfig.data as ChartData<'polarArea'>} options={{...comparativeChartConfig.options, onClick: handleComparativeChartClick} as any} />}
                         </div>
                     </GlassCard>
                     )}
@@ -2485,11 +2469,11 @@ export const DetailsPage: React.FC = () => {
                 const chartKey = `${chartType}-${showAllComparison}-${showAverageQuality}-${JSON.stringify(localFilter)}`;
                 return (
                   <React.Fragment key={chartKey}>
-                    {comparativeChartConfig.type === 'bar' && <Bar data={comparativeChartConfig.data} options={{...comparativeChartConfig.options, onClick: handleComparativeChartClick} as any} />}
-                    {comparativeChartConfig.type === 'line' && <Line data={comparativeChartConfig.data} options={{...comparativeChartConfig.options, onClick: handleComparativeChartClick} as any} />}
-                    {comparativeChartConfig.type === 'doughnut' && <Doughnut data={comparativeChartConfig.data} options={{...comparativeChartConfig.options, onClick: handleComparativeChartClick} as any} />}
-                    {comparativeChartConfig.type === 'pie' && <Pie data={comparativeChartConfig.data} options={{...comparativeChartConfig.options, onClick: handleComparativeChartClick} as any} />}
-                    {comparativeChartConfig.type === 'polarArea' && <PolarArea data={comparativeChartConfig.data} options={{...comparativeChartConfig.options, onClick: handleComparativeChartClick} as any} />}
+                    {comparativeChartConfig.type === 'bar' && <Bar data={comparativeChartConfig.data as ChartData<'bar'>} options={{...comparativeChartConfig.options, onClick: handleComparativeChartClick} as any} />}
+                    {comparativeChartConfig.type === 'line' && <Line data={comparativeChartConfig.data as ChartData<'line'>} options={{...comparativeChartConfig.options, onClick: handleComparativeChartClick} as any} />}
+                    {comparativeChartConfig.type === 'doughnut' && <Doughnut data={comparativeChartConfig.data as ChartData<'doughnut'>} options={{...comparativeChartConfig.options, onClick: handleComparativeChartClick} as any} />}
+                    {comparativeChartConfig.type === 'pie' && <Pie data={comparativeChartConfig.data as ChartData<'pie'>} options={{...comparativeChartConfig.options, onClick: handleComparativeChartClick} as any} />}
+                    {comparativeChartConfig.type === 'polarArea' && <PolarArea data={comparativeChartConfig.data as ChartData<'polarArea'>} options={{...comparativeChartConfig.options, onClick: handleComparativeChartClick} as any} />}
                   </React.Fragment>
                 );
               })()}
@@ -2593,7 +2577,7 @@ export const DetailsPage: React.FC = () => {
             </div>
             <div className="mb-4 flex flex-col justify-between gap-2 pr-10">
                 <h3 className="text-lg font-bold text-white mb-1">
-                    {type === 'description' ? 'Топ Номенклатур' : 'Виновники (Топ Поставщиков)'}
+                    {'Виновники (Топ Поставщиков)'}
                 </h3>
                 <select 
                     value={tileChartTypes['breakdown_right'] || 'doughnut'}
@@ -2609,8 +2593,8 @@ export const DetailsPage: React.FC = () => {
             <div className="flex-grow min-h-[400px] flex justify-center w-full relative">
                 {(() => {
                     const chartType = tileChartTypes['breakdown_right'] || 'doughnut';
-                    const data = type === 'description' ? nomenclatureBreakdown : supplierBreakdown;
-                    const clickHandler = type === 'description' ? handleNomenclatureClick : handleSupplierClick;
+                    const data = supplierBreakdown; // внутри isFactoryReason type всегда 'reason'
+                    const clickHandler = handleSupplierClick;
                     
                     if (!data.labels || data.labels.length === 0) {
                         return <div className="flex items-center justify-center h-full text-gray-500">Нет данных</div>;
