@@ -1,4 +1,5 @@
 import * as XLSX from 'xlsx';
+import { formatMonthYear } from './months';
 import { WriteOffFile, WriteOffGroup, WriteOffItem } from '../types/writeoff.types';
 
 const generateId = () => {
@@ -37,12 +38,7 @@ const extractDateFromDocument = (docStr: string): string | null => {
 // Функция для преобразования даты в месяц (например "26.01.2026" -> "Январь 2026")
 const dateToMonth = (dateStr: string): string => {
     const [day, month, year] = dateStr.split('.');
-    const monthNames = [
-        'Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь',
-        'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'
-    ];
-    const monthIndex = parseInt(month, 10) - 1;
-    return `${monthNames[monthIndex]} ${year}`;
+    return formatMonthYear(parseInt(month, 10), year);
 };
 
 export const parseWriteOffFileV2 = async (file: File): Promise<WriteOffFile> => {

@@ -24,6 +24,7 @@ import {
 } from 'chart.js';
 import { Bar, Doughnut, Line, Pie, PolarArea } from 'react-chartjs-2';
 import type { ChartData } from 'chart.js';
+import { compareMonthStrings } from '../utils/months';
 
 ChartJS.register(
   CategoryScale,
@@ -273,9 +274,7 @@ export const DetailsPage: React.FC = () => {
     filteredSalesData.forEach(s => {
         // Normalize month name to "Month Year" format
         let monthKey = s.month;
-        const monthsRu = ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'];
-        
-        // Ensure monthKey has a year if it's just a month name
+                // Ensure monthKey has a year if it's just a month name
         if (!monthKey.includes('20')) {
             const year = new Date().getFullYear().toString();
             monthKey = `${monthKey} ${year}`;
@@ -285,16 +284,8 @@ export const DetailsPage: React.FC = () => {
     });
     
     // Sort by date correctly
-    const sortedEntries = Object.entries(monthlySales).sort((a, b) => {
-        const monthsRu = ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'];
-        const parseDate = (s: string) => {
-            const parts = s.split(' ');
-            const m = monthsRu.indexOf(parts[0]);
-            const y = parseInt(parts[1] || '2025');
-            return y * 12 + (m === -1 ? 0 : m);
-        };
-        return parseDate(a[0]) - parseDate(b[0]);
-    });
+    const sortedEntries = Object.entries(monthlySales).sort((a, b) =>
+        compareMonthStrings(a[0], b[0]));
 
     console.log("DETAILS: Calculated sales stats", sortedEntries);
     return Object.fromEntries(sortedEntries);
@@ -639,16 +630,7 @@ export const DetailsPage: React.FC = () => {
     const months = Array.from(new Set([
         ...mainFilteredData.map(d => d.reportMonth),
         ...filteredSalesData.map(s => s.month)
-    ])).sort((a, b) => {
-        const monthsRu = ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'];
-        const parse = (s: string) => {
-            const parts = s.split(' ');
-            const m = monthsRu.indexOf(parts[0]);
-            const y = parseInt(parts[1] || '0');
-            return y * 12 + m;
-        };
-        return parse(a) - parse(b);
-    });
+    ])).sort(compareMonthStrings);
 
     const colors = [
       '#FF6384', '#36A2EB', '#FFCE56', '#4BC0C0', '#9966FF',

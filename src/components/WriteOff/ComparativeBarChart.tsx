@@ -4,6 +4,7 @@ import { Bar } from 'react-chartjs-2';
 import { WriteOffFile } from '../../types/writeoff.types';
 import { GlassCard } from '../UI/GlassCard';
 import { useNavigate } from 'react-router-dom';
+import { parseMonthToDate } from '../../utils/months';
 
 ChartJS.register(CategoryScale, LinearScale, BarElement, Title, Tooltip, Legend);
 
@@ -11,19 +12,6 @@ interface ComparativeBarChartProps {
   files: WriteOffFile[];
 }
 
-// Функция для преобразования месяца в дату для сортировки
-const parseMonthToDate = (monthStr: string): Date => {
-  const monthNames = [
-    'Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь',
-    'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'
-  ];
-  const [monthName, year] = monthStr.split(' ');
-  const monthIndex = monthNames.indexOf(monthName);
-  if (monthIndex === -1 || !year) {
-    return new Date(0);
-  }
-  return new Date(parseInt(year, 10), monthIndex, 1);
-};
 
 export const ComparativeBarChart: React.FC<ComparativeBarChartProps> = ({ files }) => {
   const [showAll, setShowAll] = useState(false);
