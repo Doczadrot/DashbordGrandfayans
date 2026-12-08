@@ -80,7 +80,7 @@ export const PPMChart: React.FC<PPMChartProps> = ({ defectData, arrivalData, onS
   const [showAverage, setShowAverage] = useState(false);
 
   const chartData = useMemo(() => {
-    if (!defectData.length || !arrivalData.length) {
+    if (!defectData?.length || !arrivalData?.length) {
       return null;
     }
 
