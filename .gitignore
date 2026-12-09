@@ -58,3 +58,9 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?/coverage/
+
+# Vercel CLI
+.vercel/
+
+# Vercel CLI
+.vercel/
