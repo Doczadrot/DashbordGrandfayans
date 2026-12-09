@@ -29,14 +29,13 @@ describe('FileDropZone', () => {
       reportMonth: mockMeta.reportMonth
     } as ReportData);
 
-    render(<FileDropZone onDataLoaded={mockOnDataLoaded} />);
+    const { container } = render(<FileDropZone onDataLoaded={mockOnDataLoaded} />);
 
     const file = new File(['content'], 'test.csv', { type: 'text/csv' });
-    // const input = screen.getByTestId('file-input'); // Unused variable removed
 
-    // Since input is hidden, we can get it by container selector or add data-testid
-    // Or just use fireEvent on the input found by type="file"
-    const fileInput = document.querySelector('input[type="file"]');
+    // Ищем input внутри текущего рендера, а не по всему document:
+    // иначе запрос может попасть в DOM предыдущего теста.
+    const fileInput = container.querySelector('input[type="file"]');
     if (!fileInput) throw new Error('File input not found');
 
     fireEvent.change(fileInput, { target: { files: [file] } });
@@ -51,16 +50,17 @@ describe('FileDropZone', () => {
   it('displays error message when parsing fails', async () => {
     vi.mocked(dataProcessor.parseFile).mockRejectedValue(new Error('Invalid format'));
 
-    render(<FileDropZone onDataLoaded={() => {}} />);
+    const { container } = render(<FileDropZone onDataLoaded={() => {}} />);
 
     const file = new File(['content'], 'test.csv', { type: 'text/csv' });
-    const fileInput = document.querySelector('input[type="file"]');
+    const fileInput = container.querySelector('input[type="file"]');
     if (!fileInput) throw new Error('File input not found');
 
     fireEvent.change(fileInput, { target: { files: [file] } });
 
+    // CI медленнее локальной машины: 1 с по умолчанию не хватало (прогон 48391753506).
     await waitFor(() => {
       expect(screen.getByText(/Invalid format/)).toBeInTheDocument();
-    });
+    }, { timeout: 5000 });
   });
 });
