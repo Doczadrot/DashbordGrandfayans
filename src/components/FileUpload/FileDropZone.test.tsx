@@ -1,6 +1,6 @@
 import React from 'react';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
-import { describe, it, expect, vi } from 'vitest';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { FileDropZone } from './FileDropZone';
 import * as dataProcessor from '../../utils/dataProcessor';
 import { ReportData } from '../../types/data.types';
@@ -11,6 +11,16 @@ vi.mock('../../utils/dataProcessor', () => ({
 }));
 
 describe('FileDropZone', () => {
+  // Компонент помнит загруженные файлы в localStorage. Без очистки файл
+  // из предыдущего теста считается дублем и parseFile не вызывается.
+  beforeEach(() => {
+    try {
+      localStorage.clear();
+    } catch {
+      // в части окружений localStorage недоступен — компонент это переживает
+    }
+  });
+
   it('renders upload instructions', () => {
     render(<FileDropZone onDataLoaded={() => {}} />);
     expect(screen.getByText(/Перетащите файлы отчета сюда/)).toBeInTheDocument();
@@ -29,14 +39,13 @@ describe('FileDropZone', () => {
       reportMonth: mockMeta.reportMonth
     } as ReportData);
 
-    render(<FileDropZone onDataLoaded={mockOnDataLoaded} />);
+    const { container } = render(<FileDropZone onDataLoaded={mockOnDataLoaded} />);
 
     const file = new File(['content'], 'test.csv', { type: 'text/csv' });
-    // const input = screen.getByTestId('file-input'); // Unused variable removed
 
-    // Since input is hidden, we can get it by container selector or add data-testid
-    // Or just use fireEvent on the input found by type="file"
-    const fileInput = document.querySelector('input[type="file"]');
+    // Ищем input внутри текущего рендера, а не по всему document:
+    // иначе запрос может попасть в DOM предыдущего теста.
+    const fileInput = container.querySelector('input[type="file"]');
     if (!fileInput) throw new Error('File input not found');
 
     fireEvent.change(fileInput, { target: { files: [file] } });
@@ -51,16 +60,17 @@ describe('FileDropZone', () => {
   it('displays error message when parsing fails', async () => {
     vi.mocked(dataProcessor.parseFile).mockRejectedValue(new Error('Invalid format'));
 
-    render(<FileDropZone onDataLoaded={() => {}} />);
+    const { container } = render(<FileDropZone onDataLoaded={() => {}} />);
 
     const file = new File(['content'], 'test.csv', { type: 'text/csv' });
-    const fileInput = document.querySelector('input[type="file"]');
+    const fileInput = container.querySelector('input[type="file"]');
     if (!fileInput) throw new Error('File input not found');
 
     fireEvent.change(fileInput, { target: { files: [file] } });
 
+    // CI медленнее локальной машины: 1 с по умолчанию не хватало (прогон 48391753506).
     await waitFor(() => {
       expect(screen.getByText(/Invalid format/)).toBeInTheDocument();
-    });
+    }, { timeout: 3000 });
   });
 });
